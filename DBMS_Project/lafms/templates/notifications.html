@@ -1,0 +1,13 @@
+{% extends 'base_app.html' %}
+{% block title %}Notifications — Lost & Found{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem"><div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--ink)">🔔 Notifications</div><div style="font-size:13px;color:var(--ink3);margin-top:3px">Updates on your items and claims</div></div></div>
+{% if notifs %}{% for n in notifs %}
+<div class="nc {{'unread' if not n.is_read}}">
+  <div class="ni" style="background:{% if 'match' in n.notif_type %}var(--tl){% elif 'submitted' in n.notif_type %}var(--gl){% elif 'accepted' in n.notif_type %}var(--tl){% else %}var(--al){% endif %}">{% if 'match' in n.notif_type %}🔍{% elif 'submitted' in n.notif_type %}📩{% elif 'accepted' in n.notif_type %}✅{% else %}❌{% endif %}</div>
+  <div style="flex:1"><div style="font-size:13.5px;font-weight:700;color:var(--ink)">{{n.message}}</div>{% if n.item_name %}<div style="font-size:12px;color:var(--accent);font-weight:600;margin-top:3px">Re: {{n.item_name}}</div>{% endif %}<div style="font-size:11px;color:var(--ink3);font-weight:600;margin-top:4px">{{n.created_at.strftime('%d %B %Y at %H:%M')}}</div></div>
+  {% if not n.is_read %}<div style="width:8px;height:8px;background:var(--accent);border-radius:50%;margin-top:6px;flex-shrink:0"></div>{% endif %}
+</div>{% endfor %}
+{% else %}<div style="text-align:center;padding:3rem;color:var(--ink3)"><div style="font-size:48px;margin-bottom:12px">🔕</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px">All caught up!</div><div style="font-size:13px">Notifications appear when someone claims your item or a match is found.</div></div>{% endif %}
+{% endblock %}

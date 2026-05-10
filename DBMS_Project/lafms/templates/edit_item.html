@@ -1,0 +1,54 @@
+{% extends 'base_app.html' %}
+{% block title %}Edit Report — Lost & Found{% endblock %}
+{% block page_title %}Edit Report{% endblock %}
+{% block content %}
+<div class="bc"><a href="{{ url_for('my_reports') }}">← My Reports</a> / Edit: {{item.item_name}}</div>
+<div style="max-width:560px;margin-top:.75rem">
+  <form method="POST" class="card">
+    <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px">Edit Item Details</div>
+
+    <div class="fg">
+      <label class="flbl">Item Name *</label>
+      <input class="fi" name="item_name" value="{{item.item_name}}" required>
+    </div>
+
+    <div class="fr2">
+      <div class="fg">
+        <label class="flbl">Category</label>
+        <select class="fsel" name="cat_id">
+          {% for c in categories %}
+            {# FIX: use c.cat_id (matches query column), compare to item.cat_id #}
+            <option value="{{c.cat_id}}" {% if c.cat_id == item.cat_id %}selected{% endif %}>{{c.cat_name}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="fg">
+        <label class="flbl">Date</label>
+        {# FIX: strftime so the date renders as YYYY-MM-DD required by <input type="date"> #}
+        <input class="fi" type="date" name="date_lost"
+               value="{% if item.date_occurred %}{{ item.date_occurred.strftime('%Y-%m-%d') }}{% endif %}" required>
+      </div>
+    </div>
+
+    <div class="fg">
+      <label class="flbl">Location</label>
+      <select class="fsel" name="loc_id">
+        {% for l in locations %}
+          {# FIX: use l.loc_id (matches query column), compare to item.loc_id #}
+          <option value="{{l.loc_id}}" {% if l.loc_id == item.loc_id %}selected{% endif %}>{{l.label}}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="fg">
+      <label class="flbl">Description</label>
+      <textarea class="fta" name="description">{{item.descr or ''}}</textarea>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <button type="submit" class="btn btn-p">Save Changes</button>
+      <a href="{{ url_for('my_reports') }}" class="btn btn-g">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

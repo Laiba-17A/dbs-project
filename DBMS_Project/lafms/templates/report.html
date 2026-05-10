@@ -1,0 +1,30 @@
+{% extends 'base_app.html' %}
+{% block title %}Report Item — Lost & Found{% endblock %}
+{% block page_title %}Report an Item{% endblock %}
+{% block content %}
+<div style="max-width:560px">
+  <div class="tip"><div class="tip-i">💡</div><div><div class="tip-t">Tips for a great report</div><div class="tip-s">More detail — color, brand, contents, unique markings — means a higher chance of recovery!</div></div></div>
+  <form method="POST">
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">What happened?</div>
+      <div class="tt" id="tt">
+        <div class="to sl" id="ol" onclick="st('lost')"><span class="to-em">😟</span><div class="to-lb" id="ll" style="color:var(--accent)">I Lost Something</div><div class="to-ds">I misplaced an item</div></div>
+        <div class="to" id="of" onclick="st('found')"><span class="to-em">🎉</span><div class="to-lb" id="lf">I Found Something</div><div class="to-ds">I found someone's item</div></div>
+      </div>
+      <input type="hidden" name="item_type" id="it" value="lost">
+    </div>
+    <div class="card">
+      <div style="font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Item Details</div>
+      <div class="fg"><label class="flbl">Item Name *</label><input class="fi" name="item_name" placeholder="e.g. Black Wallet, iPhone 14, Toyota Keys..." required></div>
+      <div class="fr2">
+        <div class="fg"><label class="flbl">Category *</label><select class="fsel" name="cat_id" required><option value="">— Select —</option>{% for c in categories %}<option value="{{c.cat_id}}">{{c.cat_name}}</option>{% endfor %}</select></div>
+        <div class="fg"><label class="flbl">Date *</label><input class="fi" type="date" name="date_lost" id="dd" required></div>
+      </div>
+      <div class="fg"><label class="flbl">Location *</label><select class="fsel" name="loc_id" required><option value="">— Select campus location —</option>{% for l in locations %}<option value="{{l.loc_id}}">{{l.label}}</option>{% endfor %}</select></div>
+      <div class="fg"><label class="flbl">Description</label><textarea class="fta" name="description" placeholder="Color, brand, what was inside, unique markings — every detail helps!"></textarea><div class="fh">💡 More detail = higher chance of recovery</div></div>
+      <div style="display:flex;gap:8px"><button type="submit" class="btn btn-p btn-lg">Submit Report →</button><a href="{{ url_for('dashboard') }}" class="btn btn-g btn-lg">Cancel</a></div>
+    </div>
+  </form>
+</div>
+<script>function st(t){document.getElementById('it').value=t;document.getElementById('ol').className='to'+(t=='lost'?' sl':'');document.getElementById('of').className='to'+(t=='found'?' sf':'');document.getElementById('ll').style.color=t=='lost'?'var(--accent)':'';document.getElementById('lf').style.color=t=='found'?'var(--teal)':'';}document.getElementById('dd').value=new Date().toISOString().split('T')[0];</script>
+{% endblock %}

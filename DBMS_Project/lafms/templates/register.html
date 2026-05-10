@@ -1,0 +1,36 @@
+{% extends 'base_auth.html' %}{% block title %}Register — Lost & Found{% endblock %}{% block content %}
+<div class="auth-bg">
+  <div class="auth-l">
+    <div class="auth-em" style="font-size:50px">✨</div>
+    <div class="auth-t">Join the FAST-NUCES<br>Lost & Found Network</div>
+    <div class="auth-s">Create your free account and start recovering lost belongings across campus today.</div>
+    <div class="auth-fs">
+      <div class="auth-f"><div class="auth-fi">🎓</div>For students, staff &amp; visitors</div>
+      <div class="auth-f"><div class="auth-fi">🛡️</div>Secure — your data stays private</div>
+      <div class="auth-f"><div class="auth-fi">⚡</div>Takes less than 60 seconds</div>
+    </div>
+  </div>
+  <div class="auth-r" style="width:460px;min-width:460px">
+    <div class="auth-fw" style="max-width:400px">
+      <div style="font-size:32px;margin-bottom:14px">🎉</div>
+      <div class="auth-ft">Create Account</div>
+      <div class="auth-fs2">Fill in your details to get started</div>
+      <form method="POST">
+        <div class="fr2">
+          <div class="fg"><label class="flbl">Full Name</label><input class="fi" name="full_name" placeholder="Arshia Azeem" required></div>
+          <div class="fg"><label class="flbl">Student / Staff ID</label><input class="fi" name="stud_id" placeholder="24K-0012" required></div>
+        </div>
+        <div class="fg"><label class="flbl">Email Address</label><input class="fi" type="email" name="email" placeholder="you@nu.edu.pk" required></div>
+        <div class="fg"><label class="flbl">I am a...</label>
+          <select class="fsel" name="role"><option value="student">🎓 Student</option><option value="staff">👔 Staff Member</option><option value="visitor">🧑 Visitor</option></select>
+        </div>
+        <div class="fr2">
+          <div class="fg"><label class="flbl">Password</label><input class="fi" type="password" name="password" placeholder="Min 6 characters" required></div>
+          <div class="fg"><label class="flbl">Confirm</label><input class="fi" type="password" name="confirm_password" placeholder="Repeat" required></div>
+        </div>
+        <button type="submit" class="btn btn-p btn-w btn-lg">Create My Account →</button>
+      </form>
+      <div class="auth-sw">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></div>
+    </div>
+  </div>
+</div>{% endblock %}

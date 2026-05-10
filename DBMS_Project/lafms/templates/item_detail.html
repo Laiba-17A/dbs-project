@@ -1,0 +1,136 @@
+{% extends 'base_app.html' %}
+{% block title %}{{item.item_name}} — Lost & Found{% endblock %}
+{% block page_title %}Item Detail{% endblock %}
+{% block content %}
+<div class="bc"><a href="{{ url_for('browse') }}">← Browse</a> / {{item.item_name}}</div>
+<div class="dg">
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:1.25rem;flex-wrap:wrap">
+        <div class="ic-em {{item.item_type}}" style="width:52px;height:52px;border-radius:14px;font-size:24px;flex-shrink:0">{% if item.category_name=='Electronics' %}📱{% elif item.category_name=='Documents' %}🪪{% elif item.category_name=='Personal' %}👜{% elif item.category_name=='Keys' %}🗝️{% elif item.category_name=='Clothing' %}👕{% else %}📦{% endif %}</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--ink);margin-bottom:7px">{{item.item_name}}</div>
+          <div class="badges">
+            <span class="b b-{{item.item_type}}">{{item.item_type}}</span>
+            <span class="b b-{{item.status}}">{{item.status}}</span>
+            <span class="b" style="background:var(--cream2);color:var(--ink2);border-color:var(--cream3)">{{item.category_name}}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="det-row"><div class="dk">📍 Location</div><div class="dv">{{item.location}}</div></div>
+      <div class="det-row"><div class="dk">📅 Date</div><div class="dv">{{item.date_occurred.strftime('%d %B %Y')}}</div></div>
+      <div class="det-row"><div class="dk">👤 Reporter</div><div class="dv">{{item.reporter}} <span style="color:var(--ink3);font-size:12px">({{item.reporter_email}})</span></div></div>
+      <div class="det-row"><div class="dk">📝 Details</div><div class="dv">{{item.descr or 'No additional details.'}}</div></div>
+      <div class="det-row"><div class="dk"># Item ID</div><div class="dv" style="font-family:monospace;color:var(--ink3)">#{{item.item_id}}</div></div>
+
+      {% if item.user_id==session.user_id %}
+      <hr style="border:none;border-top:1px solid var(--cream3);margin:1rem 0">
+      <div style="display:flex;gap:8px">
+        <a href="{{ url_for('edit_item', item_id=item.item_id) }}" class="btn btn-g btn-sm">Edit</a>
+        {% if item.status == 'active' %}
+        <form method="POST" action="{{ url_for('delete_item', item_id=item.item_id) }}" onsubmit="return confirm('Delete this report?')">
+          <button type="submit" class="btn btn-r btn-sm">Delete</button>
+        </form>
+        {% else %}
+        <span class="b b-{{item.status}}" style="padding:4px 10px">{{ item.status | capitalize }}</span>
+        {% endif %}
+      </div>
+
+      {% elif item.item_type=='found' and item.status=='active' %}
+      <hr style="border:none;border-top:1px solid var(--cream3);margin:1rem 0">
+      {% if my_claim %}
+      {% if my_claim.status == 'accepted' %}
+      <div style="background:var(--tl);border:1.5px solid #A3D9D3;border-radius:9px;padding:14px;margin-bottom:10px">
+        <div style="font-size:13.5px;font-weight:800;color:#0D6B5C;margin-bottom:4px">Your claim was accepted!</div>
+        <div style="font-size:12.5px;color:#0D6B5C;margin-bottom:12px">Please collect your item from: <strong>{{ item.location }}</strong></div>
+        <form method="POST" action="{{ url_for('mark_collected', item_id=item.item_id) }}">
+          <button type="submit" class="btn btn-m btn-w" style="font-size:14px;padding:11px">Confirm Collection — Item Received!</button>
+        </form>
+      </div>
+      {% else %}
+      <div style="background:var(--gl);border:1px solid #F0D9A0;border-radius:9px;padding:11px 14px;font-size:13px;font-weight:600;color:#8B6515">
+        Claim submitted — awaiting admin review.
+      </div>
+      {% endif %}
+      {% else %}
+      <button onclick="document.getElementById('cm').style.display='flex'" class="btn btn-t btn-w" style="padding:12px;font-size:14px;font-weight:700">
+        🙋 This Is Mine — Claim It!
+      </button>
+      {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:10px">
+      <div style="font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:10px">📊 Status</div>
+      <div class="sts">
+        <div class="sts-row">
+          <div class="sts-dot done"></div>
+          <span style="font-weight:600;color:var(--ink)">Reported</span>
+        </div>
+        <div class="sts-row">
+          <div class="sts-dot {% if item.status in ['active','claimed','resolved'] %}done{% endif %} {% if item.status=='active' %}cur{% endif %}"></div>
+          <span style="font-weight:{% if item.status=='active' %}700{% else %}500{% endif %};color:{% if item.status=='active' %}var(--ink){% else %}var(--ink3){% endif %}">
+            Active{% if item.status=='active' %} <span style="font-size:10px;background:var(--al);color:var(--accent);padding:2px 7px;border-radius:20px;font-weight:700">Now</span>{% endif %}
+          </span>
+        </div>
+        <div class="sts-row">
+          <div class="sts-dot {% if item.status in ['claimed','resolved'] %}done{% endif %} {% if item.status=='claimed' %}cur{% endif %}"></div>
+          <span style="font-weight:{% if item.status=='claimed' %}700{% else %}500{% endif %};color:{% if item.status=='claimed' %}var(--ink){% else %}var(--ink3){% endif %}">
+            Claimed{% if item.status=='claimed' %} <span style="font-size:10px;background:var(--al);color:var(--accent);padding:2px 7px;border-radius:20px;font-weight:700">Now</span>{% endif %}
+          </span>
+        </div>
+        <div class="sts-row">
+          <div class="sts-dot {% if item.status=='resolved' %}done cur{% endif %}"></div>
+          <span style="font-weight:{% if item.status=='resolved' %}700{% else %}500{% endif %};color:{% if item.status=='resolved' %}var(--ink){% else %}var(--ink3){% endif %}">
+            Returned{% if item.status=='resolved' %} <span style="font-size:10px;background:var(--ml);color:var(--teal);padding:2px 7px;border-radius:20px;font-weight:700">Done</span>{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:8px">📂 Category</div>
+      <div style="font-size:13.5px;font-weight:600;color:var(--ink2)">{{item.category_name}}</div>
+    </div>
+
+    {% if item.item_type=='found' and item.status=='active' and item.user_id!=session.user_id and not my_claim %}
+    <div class="card" style="margin-top:10px;background:var(--al);border-color:#F5C5AE">
+      <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:9px">💡 How Claims Work</div>
+      <div style="font-size:12.5px;color:var(--ink3);line-height:1.85">
+        1. Click <strong style="color:var(--ink)">Claim It</strong><br>
+        2. Describe why it is yours<br>
+        3. Admin reviews and accepts<br>
+        4. Both your reports get resolved 🎉
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Claim Modal -->
+<div id="cm" style="display:none;position:fixed;inset:0;background:rgba(10,10,15,.45);z-index:500;align-items:center;justify-content:center;padding:1.5rem">
+  <div style="background:var(--surf);border-radius:16px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(10,10,15,.2)">
+    <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--cream3);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:15px">🙋 Submit a Claim</div>
+      <button onclick="document.getElementById('cm').style.display='none'" style="width:30px;height:30px;border-radius:7px;background:var(--cream2);border:none;cursor:pointer;font-size:17px;color:var(--ink3)">×</button>
+    </div>
+    <form method="POST" action="{{ url_for('submit_claim', item_id=item.item_id) }}">
+      <div style="padding:1.25rem 1.5rem">
+        <p style="font-size:13px;color:var(--ink3);margin-bottom:14px">Describe <strong style="color:var(--ink)">why this item belongs to you</strong>. Be specific — unique details help the admin verify.</p>
+        <div class="fg">
+          <label class="flbl">Your Reason *</label>
+          <textarea class="fta" name="reason" placeholder="e.g. It is my bag — contains my Discrete Math notes and a purple pencil case..." required style="min-height:110px"></textarea>
+        </div>
+      </div>
+      <div style="padding:1rem 1.5rem;border-top:1px solid var(--cream3);display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn btn-g" onclick="document.getElementById('cm').style.display='none'">Cancel</button>
+        <button type="submit" class="btn btn-t">✓ Submit Claim</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>document.getElementById('cm').addEventListener('click',function(e){if(e.target===this)this.style.display='none'});</script>
+{% endblock %}

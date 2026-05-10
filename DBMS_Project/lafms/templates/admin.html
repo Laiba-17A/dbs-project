@@ -1,0 +1,44 @@
+{% extends 'base_app.html' %}
+{% block title %}Admin Panel — Lost & Found{% endblock %}
+{% block page_title %}Admin Panel{% endblock %}
+{% block content %}
+<div style="background:var(--ink);border-radius:var(--r);padding:1.2rem 1.5rem;margin-bottom:1.4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:relative;overflow:hidden">
+  <div style="position:absolute;right:-30px;top:-30px;width:160px;height:160px;border-radius:50%;background:rgba(232,100,58,.08)"></div>
+  <div style="display:flex;align-items:center;gap:13px;position:relative;z-index:1"><div style="width:44px;height:44px;background:rgba(232,100,58,.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">🛡️</div><div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#fff">Admin Control Panel</div><div style="font-size:13px;color:rgba(255,255,255,.45);margin-top:2px">Full system access — manage items, users, and claims</div></div></div>
+  <span style="background:rgba(232,100,58,.2);color:var(--accent);font-size:11.5px;font-weight:700;padding:6px 13px;border-radius:20px;border:1px solid rgba(232,100,58,.25);position:relative;z-index:1">ADMINISTRATOR</span>
+</div>
+<div class="sg">
+  <div class="sc"><div class="sc-top"><div class="sc-ico or">👥</div></div><div class="sc-n">{{user_count}}</div><div class="sc-l">Total Users</div><div class="sc-bar or" style="width:100%"></div></div>
+  <div class="sc"><div class="sc-top"><div class="sc-ico bl">📦</div></div><div class="sc-n">{{item_count}}</div><div class="sc-l">Total Items</div><div class="sc-bar bl" style="width:80%"></div></div>
+  <div class="sc"><div class="sc-top"><div class="sc-ico gl">⏳</div></div><div class="sc-n">{{pending_claims}}</div><div class="sc-l">Pending Claims</div><div class="sc-bar gl" style="width:20%"></div></div>
+  <div class="sc"><div class="sc-top"><div class="sc-ico tl">✅</div></div><div class="sc-n">{{resolved}}</div><div class="sc-l">Resolved Items</div><div class="sc-bar tl" style="width:30%"></div></div>
+</div>
+<div class="atabs">
+  <button class="atab on" onclick="st('items')">📦 All Items</button>
+  <button class="atab" onclick="st('claims')">⏳ Claims <span style="background:var(--accent);color:#fff;font-size:10px;padding:1px 7px;border-radius:20px;font-weight:700">{{pending_claims}}</span></button>
+  <button class="atab" onclick="st('users')">👥 Users</button>
+  <button class="atab" onclick="st('logs')">📋 Audit Log</button>
+</div>
+<div id="t-items">
+  <div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Type</th><th>Category</th><th>Status</th><th>Reporter</th><th>Date</th><th>Action</th></tr></thead><tbody>
+  {% for i in items %}<tr><td style="font-family:monospace;font-size:11.5px;color:var(--ink3)">#{{i.item_id}}</td><td><strong>{{i.item_name}}</strong></td><td><span class="b b-{{i.item_type}}">{{i.item_type}}</span></td><td style="font-size:12px;color:var(--ink2)">{{i.category_name}}</td><td><span class="b b-{{i.status}}">{{i.status}}</span></td><td style="font-size:12px">{{i.reporter}}</td><td style="font-size:12px">{{i.created_at.strftime('%d %b')}}</td><td><form method="POST" action="{{ url_for('admin_delete_item', item_id=i.item_id) }}" onsubmit="return confirm('Delete?')"><button class="btn btn-r btn-sm">Delete</button></form></td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<div id="t-claims" style="display:none">
+  {% if claims %}<div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Item</th><th>Claimant</th><th>Reporter</th><th>Reason</th><th>Date</th><th>Decision</th></tr></thead><tbody>
+  {% for c in claims %}<tr><td style="font-family:monospace;font-size:11.5px;color:var(--ink3)">#{{c.claim_id}}</td><td><strong>{{c.item_name}}</strong></td><td>{{c.claimant}}</td><td style="font-size:12px">{{c.reporter}}</td><td style="font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{c.reason[:60]}}...</td><td style="font-size:12px">{{c.created_at.strftime('%d %b')}}</td><td><div style="display:flex;gap:6px"><form method="POST" action="{{ url_for('resolve_claim', claim_id=c.claim_id, decision='accepted') }}"><button class="btn btn-t btn-sm">✓ Accept</button></form><form method="POST" action="{{ url_for('resolve_claim', claim_id=c.claim_id, decision='rejected') }}"><button class="btn btn-r btn-sm">✗</button></form></div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div style="text-align:center;padding:2.5rem;color:var(--ink3)"><div style="font-size:36px;margin-bottom:10px">🎉</div><div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--ink)">No pending claims!</div></div>{% endif %}
+</div>
+<div id="t-users" style="display:none">
+  <div class="tw"><table class="tbl"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr></thead><tbody>
+  {% for u in users %}<tr><td style="font-family:monospace;font-size:11.5px;color:var(--ink3)">#{{u.user_id}}</td><td><strong>{{u.full_name}}</strong></td><td style="font-size:12px;color:var(--ink2)">{{u.email}}</td><td><span class="b {{'b-admin' if u.role=='admin' else 'b-found' if u.role=='staff' else 'b-active'}}">{{u.role}}</span></td><td><span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;{{'background:var(--tl);color:#0D6B5C;border:1px solid #A3D9D3' if u.is_active else 'background:var(--cream2);color:var(--ink3);border:1px solid var(--cream3)'}}">{{ 'Active' if u.is_active else 'Disabled' }}</span></td><td style="font-size:12px">{{u.created_at.strftime('%d %b %Y')}}</td><td>{% if u.user_id!=session.user_id %}<form method="POST" action="{{ url_for('toggle_user', user_id=u.user_id) }}"><button class="btn btn-g btn-sm">{{ 'Disable' if u.is_active else 'Enable' }}</button></form>{% else %}<span style="font-size:12px;color:var(--ink3)">— You</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<div id="t-logs" style="display:none">
+  <div class="tw"><table class="tbl"><thead><tr><th>#</th><th>User</th><th>Action</th><th>Table</th><th>Description</th><th>Time</th></tr></thead><tbody>
+  {% for l in logs %}<tr><td style="font-family:monospace;font-size:11.5px;color:var(--ink3)">#{{l.log_id}}</td><td style="font-size:12px">{{l.performed_by}}</td><td><span class="b {{'b-found' if l.action_type=='INSERT' else 'b-resolved' if l.action_type=='DELETE' else 'b-claimed'}}">{{l.action_type}}</span></td><td style="font-family:monospace;font-size:12px;color:var(--ink2)">{{l.table_name}}</td><td style="font-size:12px">{{l.descr}}</td><td style="font-size:11px;color:var(--ink3)">{{l.performed_at.strftime('%d %b, %H:%M')}}</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<script>const ts=['items','claims','users','logs'];function st(n){ts.forEach(t=>{document.getElementById('t-'+t).style.display=t==n?'':'none'});document.querySelectorAll('.atab').forEach((b,i)=>b.classList.toggle('on',ts[i]==n))}</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base_app.html' %}
+{% block title %}Dashboard — Lost & Found{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="wbar">
+  <div><div class="wt">👋 Hey, {{session.full_name.split()[0]}}!</div><div class="ws">Here's what's happening across campus today.</div></div>
+  <div class="wbtns"><a href="{{ url_for('report_item') }}" class="wbp">+ Report Item</a><a href="{{ url_for('browse') }}" class="wbg">Browse Items</a></div>
+</div>
+<div class="sg">
+  <div class="sc"><div class="sc-top"><div class="sc-ico or">📋</div><div class="sc-tr">All</div></div><div class="sc-n">{{total}}</div><div class="sc-l">Total Reports</div><div class="sc-bar or" style="width:70%"></div></div>
+  <div class="sc"><div class="sc-top"><div class="sc-ico gl">😟</div></div><div class="sc-n">{{lost}}</div><div class="sc-l">Lost Items</div><div class="sc-bar gl" style="width:55%"></div></div>
+  <div class="sc"><div class="sc-top"><div class="sc-ico tl">🎉</div></div><div class="sc-n">{{found}}</div><div class="sc-l">Found Items</div><div class="sc-bar tl" style="width:40%"></div></div>
+  <div class="sc"><div class="sc-top"><div class="sc-ico bl">✅</div><div class="sc-tr">Done</div></div><div class="sc-n">{{resolved}}</div><div class="sc-l">Returned</div><div class="sc-bar bl" style="width:25%"></div></div>
+</div>
+<div class="qa">
+  <a href="{{ url_for('browse') }}?type=lost" class="qa-c"><div class="qa-i" style="background:var(--al)">🔍</div><div><div class="qa-l">Search Lost</div><div class="qa-s">Find what others lost</div></div></a>
+  <a href="{{ url_for('browse') }}?type=found" class="qa-c"><div class="qa-i" style="background:var(--tl)">📦</div><div><div class="qa-l">Browse Found</div><div class="qa-s">Claim your items</div></div></a>
+  <a href="{{ url_for('report_item') }}" class="qa-c"><div class="qa-i" style="background:var(--bl)">➕</div><div><div class="qa-l">Report Item</div><div class="qa-s">Lost or found?</div></div></a>
+  <a href="{{ url_for('my_reports') }}" class="qa-c"><div class="qa-i" style="background:var(--gl)">📋</div><div><div class="qa-l">My Reports</div><div class="qa-s">Manage yours</div></div></a>
+</div>
+<div class="sh"><div class="st">Recent Reports</div><a href="{{ url_for('browse') }}" class="btn btn-g btn-sm">View all →</a></div>
+{% if recent_items %}
+<div class="ig">{% for i in recent_items %}
+<a href="{{ url_for('item_detail', item_id=i.item_id) }}" class="ic">
+  <div class="ic-bar {{i.item_type}}"></div>
+  <div class="ic-bd">
+    <div class="ic-hd">
+      <div class="ic-em {{i.item_type}}">{% if i.category_name=='Electronics' %}📱{% elif i.category_name=='Documents' %}🪪{% elif i.category_name=='Personal' %}👜{% elif i.category_name=='Keys' %}🗝️{% elif i.category_name=='Clothing' %}👕{% else %}📦{% endif %}</div>
+      <div class="badges"><span class="b b-{{i.item_type}}">{{i.item_type}}</span><span class="b b-{{i.status}}">{{i.status}}</span></div>
+    </div>
+    <div class="ic-n">{{i.item_name}}</div>
+    <div class="ic-d">{{i.descr or 'No description provided.'}}</div>
+    <div class="ic-ft"><span>📍 {{i.location}}</span><span>{{i.date_occurred.strftime('%d %b')}}</span></div>
+  </div>
+</a>{% endfor %}</div>
+{% else %}<div style="text-align:center;padding:3rem;color:var(--ink3)"><div style="font-size:48px;margin-bottom:12px">🏖️</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px">No active reports yet</div><a href="{{ url_for('report_item') }}" class="btn btn-p">Report an Item</a></div>{% endif %}
+{% endblock %}

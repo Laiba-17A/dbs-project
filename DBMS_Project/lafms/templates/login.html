@@ -1,0 +1,32 @@
+{% extends 'base_auth.html' %}{% block title %}Login — Lost & Found{% endblock %}{% block content %}
+<div class="auth-bg">
+  <div class="auth-l">
+    <div class="auth-em">🔍</div>
+    <div class="auth-t">Lost something<br>on campus?</div>
+    <div class="auth-s">FAST-NUCES Lost & Found connects people who lost items with those who found them — instantly.</div>
+    <div class="auth-fs">
+      <div class="auth-f"><div class="auth-fi">📱</div>Report lost or found items instantly</div>
+      <div class="auth-f"><div class="auth-fi">🔍</div>Search by name, category or location</div>
+      <div class="auth-f"><div class="auth-fi">💬</div>Message reporters directly in-app</div>
+      <div class="auth-f"><div class="auth-fi">✅</div>Get notified when a match is found</div>
+    </div>
+  </div>
+  <div class="auth-r">
+    <div class="auth-fw">
+      <div style="font-size:32px;margin-bottom:14px">👋</div>
+      <div class="auth-ft">Welcome back</div>
+      <div class="auth-fs2">Sign in to your FAST-NUCES account</div>
+      <form method="POST">
+        <div class="fg"><label class="flbl">Email Address</label><input class="fi" type="email" name="email" placeholder="you@nu.edu.pk" required></div>
+        <div class="fg"><label class="flbl">Password</label><input class="fi" type="password" name="password" placeholder="Your password" required></div>
+        <button type="submit" class="btn btn-p btn-w btn-lg" style="margin-top:4px">Sign In to Dashboard →</button>
+      </form>
+      <div class="auth-sw">New here? <a href="{{ url_for('register') }}">Create a free account</a></div>
+      <div class="auth-demo">
+        <div class="auth-demo-t">Demo Accounts</div>
+        <div class="demo-row"><span class="dp or">Student</span>student@nu.edu.pk / pass123</div>
+        <div class="demo-row"><span class="dp">Admin</span>admin@nu.edu.pk / admin123</div>
+      </div>
+    </div>
+  </div>
+</div>{% endblock %}

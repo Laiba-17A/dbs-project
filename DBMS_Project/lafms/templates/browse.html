@@ -1,0 +1,38 @@
+{% extends 'base_app.html' %}
+{% block title %}Browse Items — Lost & Found{% endblock %}
+{% block page_title %}Browse Items{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:1.25rem">
+  <form method="GET">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+      <div style="flex:1;min-width:200px;position:relative"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink3);font-size:13px">🔍</span><input class="fi" name="q" value="{{q}}" placeholder="Search by name, location..." style="padding-left:34px"></div>
+      <div style="min-width:130px"><select class="fsel" name="type"><option value="">All Types</option><option value="lost" {{"selected" if itype=="lost"}}>Lost</option><option value="found" {{"selected" if itype=="found"}}>Found</option></select></div>
+      <div style="min-width:145px"><select class="fsel" name="category"><option value="">All Categories</option>{% for c in categories %}<option value="{{c}}" {{"selected" if category==c}}>{{c}}</option>{% endfor %}</select></div>
+      <button type="submit" class="btn btn-p">Search</button>
+      <a href="{{ url_for('browse') }}" class="btn btn-g">Clear</a>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <a href="{{ url_for('browse') }}" class="b b-active" style="padding:5px 12px;cursor:pointer;text-transform:none;font-size:12px;{{'background:var(--ink);color:#fff;border-color:var(--ink)' if not itype and not category else ''}}">All</a>
+      <a href="{{ url_for('browse') }}?type=lost" class="b b-lost" style="padding:5px 12px;cursor:pointer;text-transform:none;font-size:12px">😟 Lost</a>
+      <a href="{{ url_for('browse') }}?type=found" class="b b-found" style="padding:5px 12px;cursor:pointer;text-transform:none;font-size:12px">🎉 Found</a>
+      {% for c in categories %}<a href="{{ url_for('browse') }}?category={{c}}" class="b" style="padding:5px 12px;cursor:pointer;text-transform:none;font-size:12px;background:var(--cream2);color:var(--ink3);border:1px solid var(--cream3);{{'background:var(--ink);color:#fff;border-color:var(--ink)' if category==c else ''}}">{{c}}</a>{% endfor %}
+    </div>
+  </form>
+</div>
+<div style="font-size:12.5px;color:var(--ink3);font-weight:600;margin-bottom:1rem">Showing <strong style="color:var(--ink)">{{items|length}}</strong> active item{{'s' if items|length!=1}}{% if q %} for "<strong>{{q}}</strong>"{% endif %}</div>
+{% if items %}
+<div class="ig">{% for i in items %}
+<a href="{{ url_for('item_detail', item_id=i.item_id) }}" class="ic">
+  <div class="ic-bar {{i.item_type}}"></div>
+  <div class="ic-bd">
+    <div class="ic-hd">
+      <div class="ic-em {{i.item_type}}">{% if i.category_name=='Electronics' %}📱{% elif i.category_name=='Documents' %}🪪{% elif i.category_name=='Personal' %}👜{% elif i.category_name=='Keys' %}🗝️{% elif i.category_name=='Clothing' %}👕{% else %}📦{% endif %}</div>
+      <div class="badges"><span class="b b-{{i.item_type}}">{{i.item_type}}</span><span class="b b-{{i.status}}">{{i.status}}</span></div>
+    </div>
+    <div class="ic-n">{{i.item_name}}</div>
+    <div class="ic-d">{{i.descr or 'No description provided.'}}</div>
+    <div class="ic-ft"><span>📍 {{i.location}}</span><span>{{i.date_occurred.strftime('%d %b %Y')}}</span></div>
+  </div>
+</a>{% endfor %}</div>
+{% else %}<div style="text-align:center;padding:3rem;color:var(--ink3)"><div style="font-size:48px;margin-bottom:12px">🕵️</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px">No items found</div><div style="font-size:13px">Try a different search or clear the filters.</div></div>{% endif %}
+{% endblock %}

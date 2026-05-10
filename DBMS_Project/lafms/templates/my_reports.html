@@ -1,0 +1,165 @@
+{% extends 'base_app.html' %}
+{% block title %}My Reports — Lost & Found{% endblock %}
+{% block page_title %}My Reports{% endblock %}
+{% block content %}
+
+{% if session.get('resolve_lost_item_id') %}
+<div style="background:var(--tl);border:1.5px solid #A3D9D3;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+  <div>
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#0D6B5C">Your claim was accepted!</div>
+    <div style="font-size:13px;color:#0D6B5C;margin-top:3px">Did you recover: <strong>{{ session.get('resolve_lost_item_name') }}</strong>?</div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="POST" action="{{ url_for('resolve_lost', item_id=session.get('resolve_lost_item_id')) }}">
+      <input type="hidden" name="action" value="yes">
+      <button type="submit" class="btn btn-m">Yes, mark resolved</button>
+    </form>
+    <form method="POST" action="{{ url_for('resolve_lost', item_id=session.get('resolve_lost_item_id')) }}">
+      <input type="hidden" name="action" value="no">
+      <button type="submit" class="btn btn-g">No, keep active</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem">
+  <div>
+    <div style="font-family:Syne,sans-serif;font-size:20px;font-weight:800;color:var(--ink)">My Reports</div>
+    <div style="font-size:13px;color:var(--ink3);margin-top:3px">Manage your lost and found submissions</div>
+  </div>
+  <a href="{{ url_for('report_item') }}" class="btn btn-p">+ New Report</a>
+</div>
+
+{% if items %}
+<div class="tw">
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Item</th><th>Type</th><th>Category</th><th>Location</th>
+        <th>Date</th><th>Status</th><th>Claims</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for i in items %}
+    <tr>
+      <td><strong>{{ i.item_name }}</strong></td>
+      <td><span class="b b-{{ i.item_type }}">{{ i.item_type }}</span></td>
+      <td style="color:var(--ink2)">{{ i.category_name }}</td>
+      <td style="font-size:12px;color:var(--ink3)">{{ i.location }}</td>
+      <td style="font-size:12px">{{ i.date_occurred.strftime('%d %b %Y') }}</td>
+      <td>
+        {# Show expired with its own distinct badge colour #}
+        {% if i.status == 'expired' %}
+          <span class="b" style="background:#F5F5F5;color:#888;border-color:#DDD">expired</span>
+        {% else %}
+          <span class="b b-{{ i.status }}">{{ i.status }}</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if i.claim_count %}
+          <span style="background:var(--al);color:var(--accent);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;border:1px solid #F5C5AE">{{ i.claim_count }}</span>
+        {% else %}
+          <span style="color:var(--ink3);font-size:12px">none</span>
+        {% endif %}
+      </td>
+      <td>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+
+          {# ── View: always available ── #}
+          <a href="{{ url_for('item_detail', item_id=i.item_id) }}" class="btn btn-g btn-sm">View</a>
+
+          {# ══════════════════════════════════════════════
+             ACTIVE  →  Edit / Mark Resolved / Delete
+          ══════════════════════════════════════════════ #}
+          {% if i.status == 'active' %}
+            <a href="{{ url_for('edit_item', item_id=i.item_id) }}" class="btn btn-g btn-sm">Edit</a>
+
+            <form method="POST" action="{{ url_for('toggle_status', item_id=i.item_id) }}">
+              {% if i.item_type == 'lost' %}
+                <button type="submit" class="btn btn-sm"
+                  style="background:var(--tl);color:var(--teal);border:1px solid #A3D9D3"
+                  title="Found your item? Click to mark it recovered and remove from the active board">
+                  ✓ Recovered
+                </button>
+              {% else %}
+                <button type="submit" class="btn btn-sm"
+                  style="background:var(--tl);color:var(--teal);border:1px solid #A3D9D3"
+                  title="Item returned to owner? Mark as resolved">
+                  ✓ Returned
+                </button>
+              {% endif %}
+            </form>
+
+            <form method="POST" action="{{ url_for('delete_item', item_id=i.item_id) }}"
+                  onsubmit="return confirm('Permanently delete this report?')">
+              <button type="submit" class="btn btn-r btn-sm">Del</button>
+            </form>
+
+          {# ══════════════════════════════════════════════
+             RESOLVED  →  Reopen (puts back on board)
+          ══════════════════════════════════════════════ #}
+          {% elif i.status == 'resolved' %}
+            <form method="POST" action="{{ url_for('toggle_status', item_id=i.item_id) }}">
+              {% if i.item_type == 'lost' %}
+                <button type="submit" class="btn btn-sm"
+                  style="background:var(--gl);color:#8B6515;border:1px solid #F0D9A0"
+                  title="Still missing? Reopen — your report becomes visible on the lost items board again">
+                  ↩ Still Missing
+                </button>
+              {% else %}
+                <button type="submit" class="btn btn-sm"
+                  style="background:var(--gl);color:#8B6515;border:1px solid #F0D9A0"
+                  title="Reopen — item goes back on the found board">
+                  ↩ Reopen
+                </button>
+              {% endif %}
+            </form>
+            <form method="POST" action="{{ url_for('delete_item', item_id=i.item_id) }}"
+                  onsubmit="return confirm('Permanently delete this report?')">
+              <button type="submit" class="btn btn-r btn-sm">Del</button>
+            </form>
+
+          {# ══════════════════════════════════════════════
+             EXPIRED  →  Reopen (Oracle auto-expired it)
+             FIX: this branch was missing entirely — expired
+             items showed no buttons and appeared "dead".
+             Reopening writes status='active' back to the DB
+             so the item reappears on the lost/found board.
+          ══════════════════════════════════════════════ #}
+          {% elif i.status == 'expired' %}
+            <form method="POST" action="{{ url_for('toggle_status', item_id=i.item_id) }}">
+              <button type="submit" class="btn btn-sm"
+                style="background:var(--gl);color:#8B6515;border:1px solid #F0D9A0"
+                title="Your report expired automatically. Click to reactivate it on the board.">
+                ↩ Reactivate
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('delete_item', item_id=i.item_id) }}"
+                  onsubmit="return confirm('Permanently delete this report?')">
+              <button type="submit" class="btn btn-r btn-sm">Del</button>
+            </form>
+
+          {# ══════════════════════════════════════════════
+             CLAIMED  →  locked, admin must decide
+          ══════════════════════════════════════════════ #}
+          {% elif i.status == 'claimed' %}
+            <span class="b b-claimed" style="padding:4px 10px;font-size:11px">Awaiting Admin</span>
+          {% endif %}
+
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div style="text-align:center;padding:3rem;color:var(--ink3)">
+  <div style="font-size:48px;margin-bottom:12px">📋</div>
+  <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:700;color:var(--ink);margin-bottom:6px">No reports yet</div>
+  <div style="font-size:13px;margin-bottom:1.25rem">You haven't submitted any lost or found reports.</div>
+  <a href="{{ url_for('report_item') }}" class="btn btn-p">Report Your First Item</a>
+</div>
+{% endif %}
+{% endblock %}
